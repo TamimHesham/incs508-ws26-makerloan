@@ -1,0 +1,37 @@
+# MakerLoan prototype
+
+Extract the source ZIP into `M1/prototype/`. From that directory, run the following commands with Python 3 and Node.js 24 or newer.
+
+```sh
+python3 scripts/build.py
+node scripts/serve-local.mjs
+```
+
+Open http://127.0.0.1:4174/. The server uses the included sample records, a SQLite database under `.local/`, and the same lending and role checks as the hosted app. The SQLite file persists across server restarts. The runner is restricted to loopback and simulates a signed-in demo workspace so graders can run it without an account, installing packages, or providing credentials. Set `MAKERLOAN_PORT` if port 4174 is occupied.
+
+For a quick browser-only demo, open `dist/index.html`. If the browser restricts storage on local files, serve the `dist` directory with `python3 -m http.server 8000` and open http://localhost:8000/.
+
+The account menu switches between seeded university borrowers, the loan desk, the safety officer, and the manager. The Demo guide maps R01–R15 from the supplied features document to the workflows and can reset the sample data.
+
+## Demo sequence
+
+1. As Ahmed, search for CAM-00125 and reserve the Canon Camera for today. Switch to Lea and request the same dates to see the conflict.
+2. As Sam, check the camera out to Ahmed, then return it as Damaged. Switch to Jonas and generate a report to find the camera flagged under Damaged equipment.
+3. As Sam, attempt to check out the Cordless Drill to Lea. As Grace, record a power-tool briefing for Lea. Switch back to Sam and retry.
+4. As Maya, attempt a reservation while her laptop is overdue. As Sam, return the laptop, then switch back to Maya and retry.
+5. As Jonas, filter the report to Cameras or Returned loans and generate it again.
+
+Role switching simulates university sign-in. Asset IDs are sample finance references. The public demo opens without sign-in. D1 keeps each browser’s sample records in a workspace identified by a secure 30-day cookie. It checks each operation against the selected demo role. The account switcher intentionally grants access to the seeded roles inside that workspace. The extracted offline demo stores records in the current browser profile. Existing browser-only data remains available in the offline demo. Reservation dates are inclusive and use the browser’s local time. Loan duration is measured as elapsed time. A briefing expires at the start of its first anniversary date (UTC in hosted mode). In-space items are eligible for desk checkout for use in the workshop.
+
+For the course repository, place the extracted files in `M1/prototype/` and update prototype traceability against the team's final SRS. The AI-use note records this build for the team’s `AI-USE.md`.
+
+## Backend build
+
+Run `python3 scripts/build.py` to generate the Worker in `build/server/index.js`. The hosted Worker needs the `DB` D1 binding and the schema in `drizzle/0000_demo_state.sql`. Anonymous sessions use a secure cookie. The Sites gateway can also supply a verified signed-in identity.
+
+
+## What the prototype simulates
+
+- The account switcher uses seeded university students and staff, including a lecturer. The server checks the selected demo role for each operation. The demo roles act on sample records within the current browser session.
+- Equipment IDs represent existing finance identifiers. The demo uses a fixed sample inventory with distinct IDs.
+- The server computes overdue status from the due time as records are read. It rejects conflicting reservations and invalid loan actions before saving. A database revision check prevents two concurrent writes from overwriting each other.
