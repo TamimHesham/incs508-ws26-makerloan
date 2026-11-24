@@ -8,10 +8,10 @@ German International University · Requirements Engineering (INCS508) · Winter 
 
 | Full name | Student ID | Tutorial | GitHub username |
 | --- | --- | --- | --- |
-| Pending | Pending | Pending | `TamimHesham` |
+| Tameem Hesham Samy | 16008303 | 029 | `TamimHesham` |
 | Omar Taha | 5000271 | 028 | `OmarTaha5000271` |
 | Masa Bassem Zaki | 16007640 | 028 | `masazaki16007640` |
-| Gizelle Mohamed | 16002790 | 028 | Pending |
+| Gizelle Mohamed | 16002790 | 028 | `gizellemohamed` |
 | Hania Baher Mostafa | 16007635 | 028 | `haniabaher16007635` |
 
 ## Prototype
