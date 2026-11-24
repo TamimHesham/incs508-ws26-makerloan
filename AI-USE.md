@@ -1,0 +1,13 @@
+# AI use
+
+Date for all entries is 24 November 2026. Add the name of the team member responsible for each session and the team's own verification and modifications before submission.
+
+| Date | Tool | Team member | Purpose and output | Verification and modifications |
+| --- | --- | --- | --- | --- |
+| 24 November 2026 | OpenAI Codex and ImageGen | To be confirmed by the team | Used the supplied case and selected-feature documents to implement MakerLoan's prototype, generate sample equipment images, and create a walkthrough for R01–R15. | Checked reservation conflicts, overdue blocks, safety clearance, loan limits, damaged returns, and report filtering. |
+| 24 November 2026 | OpenAI Codex | To be confirmed by the team | Moved lending rules and role checks to a server endpoint, added a D1 schema and persistence, and prepared a local SQLite runner for grading. | Tested role restrictions, visitor isolation, concurrent booking, and persistence after a server restart from a fresh source download. |
+| 24 November 2026 | OpenAI Codex | To be confirmed by the team | Added anonymous visitor sessions and prepared the prototype files and starter documentation for the GitHub course repository. | Tested separate browser sessions and anonymous reservation behavior. |
+| 24 November 2026 | OpenAI Codex | To be confirmed by the team | Pushed the prototype, starter README, and AI use log to the course repository. | Verified the GitHub branch and file tree. Built and ran the prototype package and checked role denial and SQLite persistence across a restart. |
+| 24 November 2026 | OpenAI Codex | To be confirmed by the team | Set up the replacement course repository and prepared the build and local runner import as a pull request. | Compared the imported files with the existing prototype source and checked the pull request file list. |
+
+The team authors the SRS independently. This log covers AI assistance with prototype development and submission preparation.
