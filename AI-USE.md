@@ -11,5 +11,6 @@ Add the name of the team member responsible for each session and the team's own 
 | 24 November 2026 | OpenAI Codex | To be confirmed by the team | Set up the replacement course repository and prepared the build and local runner import as a pull request. | Compared the imported files with the existing prototype source and checked the pull request file list. |
 | 28 November 2026 | OpenAI Codex | Tamim Hesham | Clarified date-based reservation availability and displayed a damage block on existing reservations. | Codex tested the lending rules and built the prototype. Team verification pending. |
 | 28 November 2026 | OpenAI Codex | Tamim Hesham | Added a simulated borrower registration check for R09 in the prototype Demo guide. | Codex built the prototype and checked student and lecturer acceptance and visitor rejection. Team verification pending. |
+| 28 November 2026 | OpenAI Codex | Tamim Hesham | Fixed the live overdue transition and documented the overdue borrowing hold walkthrough. | Codex built the prototype and checked the deadline transition and borrowing hold with a controlled clock. Team verification pending. |
 
 The team authors the SRS independently. This log covers AI assistance with prototype development and submission preparation.

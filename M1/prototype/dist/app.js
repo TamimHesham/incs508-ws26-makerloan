@@ -117,8 +117,12 @@ function bookingView() {
     panel(role()==='desk'?'All reservations':'My reservations',table(['Equipment','Borrower','From','Through','Status'],rows,'No reservations yet.'))+
     '<a class="button" href="#equipment">Browse equipment</a>';
 }
+function deskLoanStatus(loan) {
+  return '<span id="loan-status-'+loan.id+'">'+tag(loanStatus(loan))+'</span>';
+}
 function loanRows(loans,actions = false) {
-  return loans.map(loan => [item(loan.item).title,name(loan.borrower),format(loan.start),format(loan.end),tag(loanStatus(loan)),
+  return loans.map(loan => [item(loan.item).title,name(loan.borrower),format(loan.start),format(loan.end),
+    actions && !loan.returned ? deskLoanStatus(loan) : tag(loanStatus(loan)),
     ...(actions ? [loan.returned ? day(loan.returned)+' · '+loan.condition : button('Check in','return',loan.id)] : [])]);
 }
 const loanHeaders = ['Equipment','Borrower','Checkout','Due','Status'];
@@ -127,8 +131,11 @@ function desk() {
     panel('Open loans',table([...loanHeaders,'Action'],loanRows(openLoans(),true),'No open loans.'))+
     panel('Returned equipment',table([...loanHeaders,'Returned'],loanRows(db.loans.filter(l => l.returned),true),'No returns recorded.'));
 }
+const overdueLoans = () => openLoans().filter(loan => loanStatus(loan) === 'Overdue');
+const overdueRows = loans => table(loanHeaders,loanRows(loans),'No overdue loans.');
 function safety() {
-  return panel('Overdue loans',table(loanHeaders,loanRows(openLoans().filter(l=>loanStatus(l)==='Overdue')),'No overdue loans.'))+
+  const loans = overdueLoans();
+  return panel('Overdue loans','<div id="overdue-loans" data-loans="'+loans.map(loan=>loan.id).join(',')+'">'+overdueRows(loans)+'</div>')+
     '<div class="row spread"><h2>Power-tool briefings</h2>'+(role()==='officer'?button('Record briefing','brief','',true):'')+'</div>'+
     panel('Borrower clearance',table(['Borrower','Category','Completed','Expires','Status'],borrowers().map(([id]) => {
       const b = db.briefings.find(record=>record.borrower===id);
@@ -169,7 +176,7 @@ const trace = [
   ['R07','Loan desk','As Sam, check out a camera to an eligible borrower and review the recorded dates.'],
   ['R08','Loan desk / Manager reports','Check equipment in as Damaged and find it flagged in Manager reports.'],
   ['R09','Demo guide','Try borrower registration with a university student or staff account, then with a visitor account. Verify that only the university account is accepted.'],
-  ['R10','Safety & overdue','Maya’s laptop starts overdue. Open loans update when the due time passes.'],
+  ['R10','Loan desk / Safety & overdue','As Sam, check out the available Canon Camera to Ahmed and set the due time two minutes ahead. Stay on Loan desk and watch Active change to Overdue. See the README for the borrowing hold checks.'],
   ['R11','Loan desk / Safety & overdue','Try checking out the Cordless Drill to Lea, then record a briefing as Grace and retry.'],
   ['R12','Loan desk / Safety & overdue','Try a due date more than seven days away or a fourth open loan. Review the briefing expiration dates as Grace.'],
   ['R13','Manager reports','As Jonas, generate the report and review loans, borrowers, usage and damaged equipment.'],
@@ -265,7 +272,8 @@ function checkout() {
   if (role() !== 'desk') return;
   modal('New checkout',field('Borrower',select('borrower',borrowers()))+field('Equipment',select('item',items()))+
     field('Checkout date and time',input('start','datetime-local',dateValue(Date.now(),true)))+
-    field('Due date and time',input('due','datetime-local',dateValue(Date.now()+2*DAY,true))),
+    field('Due date and time',input('due','datetime-local',dateValue(Date.now()+2*DAY,true)))+
+    '<p class="note">Loans can last up to seven days. An unreturned loan becomes overdue after the due time you select.</p>',
     'Record checkout',f=>mutate('checkout','',{borrower:f.borrower,item:f.item,start:+new Date(f.start),end:+new Date(f.due)}));
 }
 function checkIn(id) {
@@ -333,10 +341,30 @@ window.addEventListener('hashchange',render);
 window.addEventListener('storage',event=>{
   if (offline && event.key===key) refresh();
 });
+function updateVisibleLoanStatuses() {
+  if (page === 'desk') {
+    for (const loan of openLoans()) {
+      const cell = $('loan-status-'+loan.id);
+      const next = loanStatus(loan);
+      if (cell && cell.textContent !== next) cell.innerHTML = tag(next);
+    }
+  }
+  if (page === 'safety') {
+    const list = $('overdue-loans');
+    const loans = overdueLoans();
+    const ids = loans.map(loan=>loan.id).join(',');
+    if (list && list.dataset.loans !== ids) {
+      list.innerHTML = overdueRows(loans);
+      list.dataset.loans = ids;
+    }
+  }
+}
 let lastSnapshot='';
 setInterval(()=>{
   if (!db) return;
-  const snapshot = db.items.map(status).join()+'|'+db.briefings.map(b=>briefingStatus(b)).join()+'|'+reservations().length;
+  updateVisibleLoanStatuses();
+  const snapshot = db.items.map(status).join()+'|'+db.briefings.map(b=>briefingStatus(b)).join()+
+    '|'+reservations().length+'|'+openLoans().map(loanStatus).join();
   if (snapshot===lastSnapshot) return;
   if (['desk','safety','reservations'].includes(page) && ($('dialog').open || $('main').contains(document.activeElement))) return;
   if (page==='equipment' && $('cards').contains(document.activeElement)) return;
