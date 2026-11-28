@@ -20,6 +20,8 @@ The account menu switches between seeded university borrowers, the loan desk, th
 3. As Sam, attempt to check out the Cordless Drill to Lea. As Grace, record a power-tool briefing for Lea. Switch back to Sam and retry.
 4. As Maya, attempt a reservation while her laptop is overdue. As Sam, return the laptop, then switch back to Maya and retry.
 5. As Jonas, filter the report to Cameras or Returned loans and generate it again.
+6. In a fresh demo, check the Digital Multimeter due date as Sam in Loan Desk. As Ahmed, reserve the multimeter for one day after that due date. Try the same date as Lea and confirm the conflict.
+7. As Sam, mark the reserved multimeter Damaged. Confirm its catalog status is Unavailable and the reservation says Blocked — equipment damaged in both Sam’s and Ahmed’s Reservations views. Recording it as Good restores the reservation if it has not expired.
 
 Role switching simulates university sign-in. Asset IDs are sample finance references. The public demo opens without sign-in. D1 keeps each browser’s sample records in a workspace identified by a secure 30-day cookie. It checks each operation against the selected demo role. The account switcher intentionally grants access to the seeded roles inside that workspace. The extracted offline demo stores records in the current browser profile. Existing browser-only data remains available in the offline demo. Reservation dates are inclusive and use the browser’s local time. Loan duration is measured as elapsed time. A briefing expires at the start of its first anniversary date (UTC in hosted mode). In-space items are eligible for desk checkout for use in the workshop.
 

@@ -76,7 +76,7 @@ const descriptions = {
   reports:'Monitor equipment usage, active borrowers, and damaged items.',
   guide:'Walk through the prototype and find each requirement in the interface.'
 };
-const tag = status => '<span class="tag '+status.toLowerCase()+'">'+status+'</span>';
+const tag = (status, label = status) => '<span class="tag '+status.toLowerCase()+'">'+label+'</span>';
 const format = time => new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(time);
 const day = time => new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(time);
 const openLoans = () => currentLoans(db);
@@ -110,7 +110,8 @@ function updateCatalog() {
 }
 function bookingView() {
   const rows = db.reservations.filter(r => role() === 'desk' || r.borrower === user()).map(r => [
-    item(r.item).title,name(r.borrower),day(r.start),day(r.end),tag(r.fulfilled?'Collected':r.end < Date.now()?'Expired':'Reserved')
+    item(r.item).title,name(r.borrower),day(r.start),day(r.end),r.fulfilled ? tag('Collected') : r.end < Date.now() ? tag('Expired') :
+      item(r.item).condition === 'Damaged' ? tag('Unavailable','Blocked — equipment damaged') : tag('Reserved')
   ]);
   return (role()==='borrower' && overdue(user()) ? '<p class="note">Return overdue equipment before making another reservation.</p>' : '')+
     panel(role()==='desk'?'All reservations':'My reservations',table(['Equipment','Borrower','From','Through','Status'],rows,'No reservations yet.'))+
@@ -167,14 +168,14 @@ function updateReport() {
 }
 const trace = [
   ['R01','Equipment','Browse item cards showing condition, category, image, ID and availability.'],
-  ['R02','Equipment / Loan desk','Switch to Sam. Update an item’s condition, or change its availability through checkout and return.'],
+  ['R02','Equipment / Loan desk','Reserve the Canon Camera as Ahmed, then mark it Damaged as Sam. Check for Unavailable in Equipment and Blocked — equipment damaged in Reservations as both roles.'],
   ['R03','Equipment','Type an item name or asset ID. The status appears in the filtered results as you type.'],
-  ['R04','Equipment / Reservations','As Ahmed or Lea, check dates for the Canon Camera and confirm an available period.'],
+  ['R04','Equipment / Reservations','As Ahmed, book the borrowed Digital Multimeter for a day after its due date. Confirm that it appears under My reservations.'],
   ['R05','Equipment','Switch to another eligible borrower and request overlapping dates for the same camera.'],
   ['R06','Equipment','The VR Headset is available for use in the makerspace. Its card has no booking action.'],
   ['R07','Loan desk','As Sam, check out a camera to an eligible borrower and review the recorded dates.'],
   ['R08','Loan desk / Manager reports','Check equipment in as Damaged and find it flagged in Manager reports.'],
-  ['R09','Demo account / Loan desk','Checkout lists the seeded university student and staff accounts.'],
+  ['R09','Demo guide','Try borrower registration with a university student or staff account, then with a visitor account. Verify that only the university account is accepted.'],
   ['R10','Loan desk / Safety & overdue','As Sam, check out the available Canon Camera to Ahmed and set the due time two minutes ahead. Stay on Loan desk and watch Active change to Overdue. See the README for the borrowing hold checks.'],
   ['R11','Loan desk / Safety & overdue','Try checking out the Cordless Drill to Lea, then record a briefing as Grace and retry.'],
   ['R12','Loan desk / Safety & overdue','Try a due date more than seven days away or a fourth open loan. Review the briefing expiration dates as Grace.'],
@@ -182,9 +183,18 @@ const trace = [
   ['R14','Manager reports','Select Cameras and a checkout date range, then generate the report again.'],
   ['R15','Equipment','Search CAM-00125 to find the camera by its sample finance asset ID.']
 ];
+function eligibilityDemo() {
+  const options = [...borrowers(), ['visitor','Visitor · No university account']];
+  return panel('Borrower registration demo',
+    '<p>Try registering with a sample account. This simulates the university eligibility check.</p>'+
+    '<form id="eligibility-form"><div class="row">'+
+    field('Sample account',select('candidate',options))+
+    '<button class="primary">Try registration</button></div>'+
+    '<p id="eligibility-result" role="status"></p></form>');
+}
 function guide() {
   return '<p class="note">Switch demo accounts to try each role. Records are stored '+(offline?'in this browser':'in your hosted demo workspace')+'. Reset the demo to restore the sample inventory, loans and briefings.</p>'+
-    panel('Requirement walkthrough',table(['ID','Screen','How to demonstrate'],trace))+
+    eligibilityDemo()+panel('Requirement walkthrough',table(['ID','Screen','How to demonstrate'],trace))+
     '<div class="row guide-actions">'+button('Reset demo data','reset')+(offline?'':'<a class="button" href="makerloan-source.zip" download>Download source ZIP</a>')+'</div>';
 }
 const views = {equipment,reservations:bookingView,desk,safety,reports,guide};
@@ -251,7 +261,8 @@ function modal(title,fields,submit,handler) {
 }
 function reserve(id) {
   if (role() !== 'borrower') return;
-  modal('Reserve '+item(id).title,field('Pickup date',input('from','date',dateValue()))+
+  modal('Reserve '+item(id).title,
+    '<p class="note">Availability is checked for your selected dates. If this item is on loan, choose dates after it is due back.</p>'+field('Pickup date',input('from','date',dateValue()))+
     field('End date',input('to','date',dateValue())), 'Confirm reservation', f=>{
     if (f.to<f.from || f.from<dateValue()) return 'Choose a pickup date today or later and an end date on or after pickup.';
     return mutate('reserve',id,{start:startOfDay(f.from),end:endOfDay(f.to)});
@@ -317,6 +328,14 @@ $('main').addEventListener('click',event=>{
 });
 $('main').addEventListener('submit',event=>{
   if (event.target.id==='report-form') {event.preventDefault();generateReport();}
+  if (event.target.id==='eligibility-form') {
+    event.preventDefault();
+    const candidate = new FormData(event.target).get('candidate');
+    const eligible = borrowers().some(([id]) => id === candidate);
+    $('eligibility-result').textContent = eligible
+      ? 'Registration accepted in this demo. The account is eligible to borrow.'
+      : 'Registration rejected. A valid university student or staff account is required.';
+  }
 });
 window.addEventListener('hashchange',render);
 window.addEventListener('storage',event=>{
