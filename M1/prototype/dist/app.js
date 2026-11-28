@@ -167,7 +167,7 @@ const trace = [
   ['R06','Equipment','The VR Headset is available for use in the makerspace. Its card has no booking action.'],
   ['R07','Loan desk','As Sam, check out a camera to an eligible borrower and review the recorded dates.'],
   ['R08','Loan desk / Manager reports','Check equipment in as Damaged and find it flagged in Manager reports.'],
-  ['R09','Demo account / Loan desk','Checkout lists the seeded university student and staff accounts.'],
+  ['R09','Demo guide','Try borrower registration with a university student or staff account, then with a visitor account. Verify that only the university account is accepted.'],
   ['R10','Safety & overdue','Maya’s laptop starts overdue. Open loans update when the due time passes.'],
   ['R11','Loan desk / Safety & overdue','Try checking out the Cordless Drill to Lea, then record a briefing as Grace and retry.'],
   ['R12','Loan desk / Safety & overdue','Try a due date more than seven days away or a fourth open loan. Review the briefing expiration dates as Grace.'],
@@ -175,9 +175,18 @@ const trace = [
   ['R14','Manager reports','Select Cameras and a checkout date range, then generate the report again.'],
   ['R15','Equipment','Search CAM-00125 to find the camera by its sample finance asset ID.']
 ];
+function eligibilityDemo() {
+  const options = [...borrowers(), ['visitor','Visitor · No university account']];
+  return panel('Borrower registration demo',
+    '<p>Try registering with a sample account. This simulates the university eligibility check.</p>'+
+    '<form id="eligibility-form"><div class="row">'+
+    field('Sample account',select('candidate',options))+
+    '<button class="primary">Try registration</button></div>'+
+    '<p id="eligibility-result" role="status"></p></form>');
+}
 function guide() {
   return '<p class="note">Switch demo accounts to try each role. Records are stored '+(offline?'in this browser':'in your hosted demo workspace')+'. Reset the demo to restore the sample inventory, loans and briefings.</p>'+
-    panel('Requirement walkthrough',table(['ID','Screen','How to demonstrate'],trace))+
+    eligibilityDemo()+panel('Requirement walkthrough',table(['ID','Screen','How to demonstrate'],trace))+
     '<div class="row guide-actions">'+button('Reset demo data','reset')+(offline?'':'<a class="button" href="makerloan-source.zip" download>Download source ZIP</a>')+'</div>';
 }
 const views = {equipment,reservations:bookingView,desk,safety,reports,guide};
@@ -309,6 +318,14 @@ $('main').addEventListener('click',event=>{
 });
 $('main').addEventListener('submit',event=>{
   if (event.target.id==='report-form') {event.preventDefault();generateReport();}
+  if (event.target.id==='eligibility-form') {
+    event.preventDefault();
+    const candidate = new FormData(event.target).get('candidate');
+    const eligible = borrowers().some(([id]) => id === candidate);
+    $('eligibility-result').textContent = eligible
+      ? 'Registration accepted in this demo. The account is eligible to borrow.'
+      : 'Registration rejected. A valid university student or staff account is required.';
+  }
 });
 window.addEventListener('hashchange',render);
 window.addEventListener('storage',event=>{
