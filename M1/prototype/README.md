@@ -25,6 +25,13 @@ Role switching simulates university sign-in. Asset IDs are sample finance refere
 
 For the course repository, place the extracted files in `M1/prototype/` and update prototype traceability against the team's final SRS. The AI-use note records this build for the team’s `AI-USE.md`.
 
+## R10 and BR09 walkthrough
+
+1. In a fresh demo, switch to Sam and check out the Canon Camera to Ahmed. Use the default checkout time and set the due time about two minutes ahead of the current time.
+2. Stay on Loan Desk. The row starts as **Active** and becomes **Overdue** just after the recorded due time without a reload. The same loan appears under **Safety & overdue**.
+3. Switch to Ahmed and attempt to reserve the Digital Multimeter for a date after its current loan is due. Expect a message requiring the overdue item to be returned first. As Sam, try checking out the available VR Headset to Ahmed and expect the same borrowing hold.
+4. As Sam, check in the camera. As Ahmed, retry the reservation and confirm the hold cleared.
+
 ## Backend build
 
 Run `python3 scripts/build.py` to generate the Worker in `build/server/index.js`. The hosted Worker needs the `DB` D1 binding and the schema in `drizzle/0000_demo_state.sql`. Anonymous sessions use a secure cookie. The Sites gateway can also supply a verified signed-in identity.
