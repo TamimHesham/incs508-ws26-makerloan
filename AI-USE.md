@@ -1,6 +1,6 @@
 # AI use
 
-Date for all entries is 24 November 2026. Add the name of the team member responsible for each session and the team's own verification and modifications before submission.
+Add the name of the team member responsible for each session and the team's own verification and modifications before submission.
 
 | Date | Tool | Team member | Purpose and output | Verification and modifications |
 | --- | --- | --- | --- | --- |
@@ -9,5 +9,6 @@ Date for all entries is 24 November 2026. Add the name of the team member respon
 | 24 November 2026 | OpenAI Codex | To be confirmed by the team | Added anonymous visitor sessions and prepared the prototype files and starter documentation for the GitHub course repository. | Tested separate browser sessions and anonymous reservation behavior. |
 | 24 November 2026 | OpenAI Codex | To be confirmed by the team | Pushed the prototype, starter README, and AI use log to the course repository. | Verified the GitHub branch and file tree. Built and ran the prototype package and checked role denial and SQLite persistence across a restart. |
 | 24 November 2026 | OpenAI Codex | To be confirmed by the team | Set up the replacement course repository and prepared the build and local runner import as a pull request. | Compared the imported files with the existing prototype source and checked the pull request file list. |
+| 28 November 2026 | OpenAI Codex | Tamim Hesham | Added a simulated borrower registration check for R09 in the prototype Demo guide. | Codex built the prototype and checked student and lecturer acceptance and visitor rejection. Team verification pending. |
 
 The team authors the SRS independently. This log covers AI assistance with prototype development and submission preparation.
