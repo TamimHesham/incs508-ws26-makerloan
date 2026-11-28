@@ -51,10 +51,11 @@ const loanStatus = loan => loan.returned ? 'Returned' : Date.now() > loan.end ? 
 const hasOverdue = (db, id) => currentLoans(db).some(l => l.borrower === id && loanStatus(l) === 'Overdue');
 const bookings = db => db.reservations.filter(r => !r.fulfilled && r.end >= Date.now());
 function equipmentStatus(db, record) {
+  if (record.condition === 'Damaged') return 'Unavailable';
   const loan = currentLoans(db).find(l => l.item === record.id);
   if (loan) return loanStatus(loan) === 'Overdue' ? 'Overdue' : 'Borrowed';
   if (bookings(db).some(r => r.item === record.id && r.start <= Date.now())) return 'Reserved';
-  return record.condition === 'Damaged' ? 'Unavailable' : 'Available';
+  return 'Available';
 }
 function briefingStatus(record, at = Date.now()) {
   if (!record || startOfDay(record.done) > at) return 'Missing';
