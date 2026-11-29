@@ -201,7 +201,7 @@ const trace = [
   ['R09','Demo guide','Try borrower registration with a university student or staff account, then with a visitor account. Verify that only the university account is accepted.'],
   ['R10','Loan desk / Safety & overdue','As Sam, check out the available Canon Camera to Ahmed and set the due time two minutes ahead. Stay on Loan desk and watch Active change to Overdue. See the README for the borrowing hold checks.'],
   ['R11','Loan desk / Safety & overdue','Try checking out the Cordless Drill to Lea, then record a briefing as Grace and retry.'],
-  ['R12','Loan desk / Safety & overdue','Try a due date more than seven days away or a fourth open loan. Review the briefing expiration dates as Grace.'],
+  ['R12','Loan desk / Safety & overdue','Follow the R12 walkthrough in the prototype README to trigger the duration limit, a fourth-loan rejection, and an expired briefing rejection separately.'],
   ['R13','Manager reports','As Jonas, generate the report and review loans, borrowers, usage and damaged equipment.'],
   ['R14','Manager reports','Select Cameras and a checkout date range, then generate the report again.'],
   ['R15','Equipment','Search CAM-00125 to find the camera by its sample finance asset ID.']

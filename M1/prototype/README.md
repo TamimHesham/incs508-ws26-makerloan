@@ -44,6 +44,14 @@ For the course repository, place the extracted files in `M1/prototype/` and upda
 | Environment and browser | Run 1 | Run 2 | Run 3 | Result |
 | --- | --- | --- | --- | --- |
 | Fill in after testing | — | — | — | Pending |
+## R12 loan limits and briefing expiry
+
+Start each scenario with fresh demo data so earlier checkouts do not affect the result.
+
+1. **Seven-day limit.** As Sam, check out the Canon Camera to Ahmed. Set its due time eight days after checkout and submit. Expect a message requiring a due time within seven days. Change the due time to two days after checkout and confirm it succeeds.
+2. **Three open loans.** Lea starts with the Digital Multimeter checked out. As Sam, check out the available Canon Camera and collect the Arduino Starter Kit under Lea’s existing reservation. Confirm that Lea now has three open loans. Try checking out the VR Headset to Lea for in-space use. Expect the three-open-loan rejection. Return the camera and retry the VR Headset checkout.
+3. **One-year briefing validity.** As Grace, record a power-tool briefing for Ahmed dated more than one year ago. Confirm that his briefing is marked Expired. As Sam, try checking out the Cordless Drill to Ahmed and expect the safety briefing rejection. As Grace, record a briefing dated today. Repeat the drill checkout as Sam and confirm it succeeds.
+
 ## Backend build
 
 Run `python3 scripts/build.py` to generate the Worker in `build/server/index.js`. The hosted Worker needs the `DB` D1 binding and the schema in `drizzle/0000_demo_state.sql`. Anonymous sessions use a secure cookie. The Sites gateway can also supply a verified signed-in identity.
