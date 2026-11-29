@@ -167,7 +167,7 @@ function safety() {
 }
 const reportFilters = {};
 function reports() {
-  return '<div id="report-stats"></div><section class="panel"><h2>Report filters</h2><form id="report-form" class="filters">'+
+  return '<section class="panel"><h2>Workspace totals</h2><p>Totals cover the whole workspace.</p><div id="report-stats"></div></section><section class="panel"><h2>Report filters</h2><p>The date range uses checkout dates. Borrower, loan status, and date filters show damaged items with a matching loan.</p><form id="report-form" class="filters">'+
     field('Equipment',select('item',items(),'All equipment'))+field('Borrower',select('borrower',borrowers(),'All borrowers'))+
     field('Category',select('category',categories(),'All categories'))+field('Loan status',select('status',['Active','Overdue','Returned'].map(s=>[s,s]),'All statuses'))+
     field('Checkout from',input('from','date','',false))+field('Checkout through',input('to','date','',false))+
