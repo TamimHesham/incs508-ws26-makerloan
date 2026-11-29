@@ -43,7 +43,7 @@ For the course repository, place the extracted files in `M1/prototype/` and upda
 
 | Environment and browser | Run 1 | Run 2 | Run 3 | Result |
 | --- | --- | --- | --- | --- |
-| Fill in after testing | — | — | — | Pending |
+| Hosted MakerLoan, Chrome, 29 November 2026 | 104 ms | — | — | Passed in the observed two-tab run |
 ## R12 loan limits and briefing expiry
 
 Start each scenario with fresh demo data so earlier checkouts do not affect the result.
