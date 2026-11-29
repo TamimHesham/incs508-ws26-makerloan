@@ -20,7 +20,7 @@ async function requestState(account, operation) {
   return result;
 }
 let loadSequence = 0;
-async function refresh() {
+async function refresh({ preserveOnError = false } = {}) {
   const account = user();
   const sequence = ++loadSequence;
   try {
@@ -30,8 +30,10 @@ async function refresh() {
     db=result.db;
     revision=result.revision;
     render();
-  } catch {
+    return true;
+  } catch (error) {
     if (sequence !== loadSequence) return;
+    if (preserveOnError) throw error;
     db=null;
     $('main').innerHTML='<p class="note" role="alert">Could not load demo records. Reload this page to retry.</p>';
   }
@@ -99,8 +101,29 @@ const panel = (title,content) => '<section class="panel"><h2>'+title+'</h2>'+con
 const catalogFilters = {query:'',category:'',state:''};
 function equipment() {
   return '<div id="equipment-stats"></div><div class="toolbar"><input id="search" type="search" placeholder="Search by name, category, or asset ID" aria-label="Search equipment">'+
-    select('category',categories(),'All categories')+select('state',['Available','Reserved','Borrowed','Overdue','Unavailable'].map(s => [s,s]),'All statuses')+'</div><p class="count" id="count" aria-live="polite"></p><div class="grid" id="cards"></div>';
+    select('category',categories(),'All categories')+select('state',['Available','Reserved','Borrowed','Overdue','Unavailable'].map(s => [s,s]),'All statuses')+
+    '<button type="button" id="refresh-availability" data-action="refresh-availability">Refresh availability</button></div><p class="count" id="count" aria-live="polite"></p><div class="grid" id="cards"></div>';
 }
+async function refreshAvailability() {
+  const control = $('refresh-availability');
+  const account = user();
+  const started = performance.now();
+  control.disabled = true;
+  control.textContent = 'Refreshing…';
+  try {
+    if (await refresh({ preserveOnError: true }) && user() === account && page === 'equipment') {
+      toast('Availability refreshed in '+Math.round(performance.now()-started)+' ms.');
+    }
+  } catch {
+    if (user() === account && page === 'equipment') {
+      toast('Could not refresh availability. The catalog still shows previously loaded data.');
+    }
+  } finally {
+    control.disabled = false;
+    control.textContent = 'Refresh availability';
+  }
+}
+
 function updateCatalog() {
   $('equipment-stats').innerHTML = stats([['Total equipment',db.items.length],...['Available','Reserved','Borrowed','Overdue'].map(s => [s,db.items.filter(i => status(i) === s).length])]);
   const matches = db.items.filter(i => (i.title+' '+i.id+' '+i.category).toLowerCase().includes(catalogFilters.query.trim().toLowerCase()) &&
@@ -169,7 +192,7 @@ function updateReport() {
 const trace = [
   ['R01','Equipment','Browse item cards showing condition, category, image, ID and availability.'],
   ['R02','Equipment / Loan desk','Reserve the Canon Camera as Ahmed, then mark it Damaged as Sam. Check for Unavailable in Equipment and Blocked — equipment damaged in Reservations as both roles.'],
-  ['R03','Equipment','Type an item name or asset ID. The status appears in the filtered results as you type.'],
+  ['R03','Equipment','After changing a booking in a second tab, select Refresh availability. Verify the new badge and compare the displayed time with the three-second target. See the README for test steps.'],
   ['R04','Equipment / Reservations','As Ahmed, book the borrowed Digital Multimeter for a day after its due date. Confirm that it appears under My reservations.'],
   ['R05','Equipment','Switch to another eligible borrower and request overlapping dates for the same camera.'],
   ['R06','Equipment','The VR Headset is available for use in the makerspace. Its card has no booking action.'],
@@ -307,6 +330,7 @@ function generateReport() {
   toast('Report generated.');
 }
 const actions = {
+    'refresh-availability':refreshAvailability,
   reserve,checkout,return:checkIn,condition,brief,report:generateReport,
   'clear-report':()=>{Object.keys(reportFilters).forEach(key=>delete reportFilters[key]);render();},
   reset:()=>modal('Reset demo data','<p>Restore the sample records and clear changes for this demo.</p>','Reset demo',

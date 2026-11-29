@@ -34,6 +34,16 @@ For the course repository, place the extracted files in `M1/prototype/` and upda
 3. Switch to Ahmed and attempt to reserve the Digital Multimeter for a date after its current loan is due. Expect a message requiring the overdue item to be returned first. As Sam, try checking out the available VR Headset to Ahmed and expect the same borrowing hold.
 4. As Sam, check in the camera. As Ahmed, retry the reservation and confirm the hold cleared.
 
+## R03 availability timing
+
+1. Open the hosted demo in two tabs in the same browser profile and workspace. Use Ahmed’s sample account in both tabs.
+2. In tab A, search for CAM-00125 and confirm it shows **Available**. In tab B, reserve it for today.
+3. In tab A, click **Refresh availability**. Confirm the search and filters remain selected and the camera shows **Reserved**. Record the displayed refresh time and whether it is under 3,000 ms.
+4. Repeat with fresh demo data and record each result.
+
+| Environment and browser | Run 1 | Run 2 | Run 3 | Result |
+| --- | --- | --- | --- | --- |
+| Fill in after testing | — | — | — | Pending |
 ## Backend build
 
 Run `python3 scripts/build.py` to generate the Worker in `build/server/index.js`. The hosted Worker needs the `DB` D1 binding and the schema in `drizzle/0000_demo_state.sql`. Anonymous sessions use a secure cookie. The Sites gateway can also supply a verified signed-in identity.
