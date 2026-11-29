@@ -52,6 +52,19 @@ Start each scenario with fresh demo data so earlier checkouts do not affect the 
 2. **Three open loans.** Lea starts with the Digital Multimeter checked out. As Sam, check out the available Canon Camera and collect the Arduino Starter Kit under Lea’s existing reservation. Confirm that Lea now has three open loans. Try checking out the VR Headset to Lea for in-space use. Expect the three-open-loan rejection. Return the camera and retry the VR Headset checkout.
 3. **One-year briefing validity.** As Grace, record a power-tool briefing for Ahmed dated more than one year ago. Confirm that his briefing is marked Expired. As Sam, try checking out the Cordless Drill to Ahmed and expect the safety briefing rejection. As Grace, record a briefing dated today. Repeat the drill checkout as Sam and confirm it succeeds.
 
+## R15 sample finance asset register
+
+This mock register represents the identifiers supplied by Finance for the demo inventory. To verify the mapping, search each asset ID in Equipment and compare its name and category with the corresponding row.
+
+| Finance asset ID | Equipment | Category |
+| --- | --- | --- |
+| CAM-00125 | Canon Camera | Cameras |
+| PWR-00231 | Cordless Drill | Power tools |
+| VR-00048 | VR Headset | VR headsets |
+| MSR-00108 | Digital Multimeter | Measuring instruments |
+| ELC-00072 | Arduino Starter Kit | Electronics kits |
+| LAP-00317 | Workshop Laptop | Laptops |
+
 ## Backend build
 
 Run `python3 scripts/build.py` to generate the Worker in `build/server/index.js`. The hosted Worker needs the `DB` D1 binding and the schema in `drizzle/0000_demo_state.sql`. Anonymous sessions use a secure cookie. The Sites gateway can also supply a verified signed-in identity.

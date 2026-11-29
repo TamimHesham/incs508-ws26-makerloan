@@ -15,5 +15,6 @@ Add the name of the team member responsible for each session and the team's own 
 | 28 November 2026 | OpenAI Codex | Masa Bassem Zaki. | Prepared the catalog refresh, elapsed-time display, and R03 walkthrough. | Prototype built locally. Masa to record measured timings and any modifications after testing. |
 | 29 November 2026 | OpenAI Codex | Requested by Tamim Hesham | Documented independent R12 negative and positive checks. | Verified the checkout rules locally with seeded records. |
 | 29 November 2026 | OpenAI Codex | Requested by Tamim Hesham | Clarified workspace totals and how report filters affect damaged equipment. | Checked output for filtered loan activity, unchanged totals, and the damaged-equipment table. |
+| 29 November 2026 | OpenAI Codex | Requested by Tamim Hesham | Added a mock finance register and linked it from the R15 walkthrough. | Checked that the six register IDs, names, and categories match the prototype inventory and that IDs are unique. |
 
 The team authors the SRS independently. This log covers AI assistance with prototype development and submission preparation.
