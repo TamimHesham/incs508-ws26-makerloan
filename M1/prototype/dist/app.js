@@ -204,7 +204,7 @@ const trace = [
   ['R12','Loan desk / Safety & overdue','Follow the R12 walkthrough in the prototype README to trigger the duration limit, a fourth-loan rejection, and an expired briefing rejection separately.'],
   ['R13','Manager reports','As Jonas, generate the report and review loans, borrowers, usage and damaged equipment.'],
   ['R14','Manager reports','Select Cameras and a checkout date range, then generate the report again.'],
-  ['R15','Equipment','Search CAM-00125 to find the camera by its sample finance asset ID.']
+  ['R15','Equipment','Compare CAM-00125 in the Equipment catalog with the sample finance asset register in the prototype README.']
 ];
 function eligibilityDemo() {
   const options = [...borrowers(), ['visitor','Visitor · No university account']];
