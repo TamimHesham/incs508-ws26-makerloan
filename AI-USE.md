@@ -1,6 +1,6 @@
 # AI use
 
-This log records AI assistance with the MakerLoan prototype and its submission documentation. The member listed for a session is the person who requested or coordinated the assistance. The contribution table records who committed each prototype import.
+This log records AI assistance with the MakerLoan prototype and its submission documentation. The dated log records development and verification. The tables below link AI-assisted output and team contributions to the merged PRs.
 
 | Date | Tool | Team member | Purpose and output | Verification and modifications |
 | --- | --- | --- | --- | --- |
@@ -12,22 +12,32 @@ This log records AI assistance with the MakerLoan prototype and its submission d
 | 28 November 2026 | OpenAI Codex | Tamim Hesham | [#6](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/6) Clarified date-based reservation availability and displayed a damage block on existing reservations. | Codex tested the lending rules and built the prototype. Independent team verification is unrecorded. |
 | 28 November 2026 | OpenAI Codex | Tamim Hesham | [#7](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/7) Added a simulated borrower registration check for R09 in the prototype Demo guide. | Codex built the prototype and checked student and lecturer acceptance and visitor rejection. Independent team verification is unrecorded. |
 | 28 November 2026 | OpenAI Codex | Tamim Hesham | [#8](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/8) Fixed the live overdue transition and documented the overdue borrowing hold walkthrough. | Codex built the prototype and checked the deadline transition and borrowing hold with a controlled clock. Independent team verification is unrecorded. |
-| 28 November 2026 | OpenAI Codex | Masa Bassem Zaki (assigned contributor), with assistance coordinated by Tamim Hesham | [#9](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/9) Prepared the catalog refresh, elapsed-time display, and R03 walkthrough. | Codex built the prototype locally. Masa committed the refresh change on 29 November. The hosted timing was recorded separately in [#13](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/13). |
+| 28 November 2026 | OpenAI Codex | Masa Bassem Zaki | [#9](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/9) Prepared the catalog refresh, elapsed-time display, and R03 walkthrough. | Codex built the prototype locally. Tamim Hesham coordinated the Codex assistance. Masa committed the refresh change on 29 November. The hosted timing was recorded separately in [#13](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/13). |
 | 29 November 2026 | OpenAI Codex | Tamim Hesham (requester) | [#11](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/11) Documented independent R12 negative and positive checks. | Verified the checkout rules locally with seeded records. |
 | 29 November 2026 | OpenAI Codex | Tamim Hesham (requester) | [#10](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/10) Clarified workspace totals and how report filters affect damaged equipment. | Checked output for filtered loan activity, unchanged totals, and the damaged-equipment table. |
 | 29 November 2026 | OpenAI Codex | Tamim Hesham (requester) | [#12](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/12) Added a mock finance register and linked it from the R15 walkthrough. | Checked that the six register IDs, names, and categories match the prototype inventory and that IDs are unique. |
-
 | 29 November 2026 | OpenAI Codex | Tamim Hesham (requester) | [#13](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/13) Recorded the hosted R03 catalog refresh result. | In one two-tab run, a camera booking changed the catalog status from Available to Reserved after a 104 ms refresh. The search stayed in place. |
 | 30 November 2026 | OpenAI Codex | Tamim Hesham (requester) | Updated this log with PR references, contributor attribution and recorded verification. | Cross-checked the previous project conversations, PR descriptions and GitHub commit authors. |
 
-## Prototype import contributions
+## AI-assisted prototype output by PR
 
-These PRs integrated existing Codex-assisted prototype output. ImageGen produced the sample equipment images in PR #5. The GitHub commit history identifies the contributors listed below. Independent tool use or testing by these contributors is unrecorded unless specified.
+The team member column identifies who contributed the output through the merged PR. The tool column describes the documented AI assistance on the output. Individual tool sessions are recorded in the dated log where known.
 
-| PR | Team member | Imported output | Recorded verification |
-| --- | --- | --- | --- |
-| [#1](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/1) | Tamim Hesham | Local SQLite demo runner, packaging scripts, setup instructions and walkthrough. | Codex compared the imported files with the existing prototype and checked Python and JavaScript syntax. The integrated package was later built and checked for role denial and persistence after restart. |
-| [#2](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/2) | Hania Baher | Hosted API and D1 schema for role checks, visitor session isolation and concurrent updates. | The prototype development log records role restriction, visitor isolation and concurrent booking checks. |
-| [#3](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/3) | Masa Bassem Zaki | Shared lending rules and sample data for reservations, loan limits, overdue status and safety briefings. | The prototype development log records reservation conflicts, loan limits, overdue blocks and safety clearance checks. |
-| [#4](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/4) | Omar Taha | Browser workflows for reservations, checkout, returns, safety briefings and manager reports. | The prototype development log records reservation, damaged-return, safety-clearance and report-filter checks. |
-| [#5](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/5) | Gisele Mohamed | Catalog layout and sample equipment images. | The GitHub commit records the imported layout and assets. Contributor-side visual verification is unrecorded. |
+| Team member | AI tool used on the output | Purpose and output | PR | Recorded verification |
+| --- | --- | --- | --- | --- |
+| Tameem Hesham Samy | OpenAI Codex | Prepared the Python packaging script and Node.js SQLite runner for the local demo. | [#1](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/1) | Codex compared the files with the prototype and checked Python and JavaScript syntax. The integrated build was checked for role denial and persistence after restart. |
+| Hania Baher Mostafa | OpenAI Codex | Prepared the hosted API and database schema for role checks and separate visitor sessions. | [#2](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/2) | The prototype development log records role restriction, visitor isolation, and concurrent booking checks. |
+| Masa Bassem Zaki | OpenAI Codex | Prepared shared lending rules for reservation conflicts, loan limits, overdue status, and safety briefings. | [#3](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/3) | The prototype development log records checks for reservation conflicts, loan limits, overdue blocks, and safety clearance. |
+| Masa Bassem Zaki | OpenAI Codex | Added the R03 catalog refresh and elapsed-time display and documented the two-tab test. | [#9](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/9) | The local build passed. The follow-up [#13](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/13) recorded one hosted refresh at 104 ms. |
+| Omar Taha | OpenAI Codex | Prepared browser workflows for reservations, checkout, returns, safety briefings, and manager reports. | [#4](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/4) | The prototype development log records reservation, damaged-return, safety-clearance, and report-filter checks. |
+| Gizelle Mohamed | OpenAI Codex and ImageGen | Codex assisted with the catalog layout and styling. ImageGen produced six sample equipment images. | [#5](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/5) | The merged PR contains the layout, stylesheet, and six images. Contributor-side visual verification is unrecorded. |
+
+## Team prototype contributions
+
+| Team member | Merged PRs | Contribution |
+| --- | --- | --- |
+| Tameem Hesham Samy | [#1](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/1), [#6](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/6), [#7](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/7), [#8](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/8), [#10](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/10), [#11](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/11), [#12](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/12), [#13](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/13) | Contributed the local runner, packaging scripts, and follow-up changes for reservations, eligibility, overdue loans, reports, and demo walkthroughs. Recorded the hosted R03 verification. |
+| Hania Baher Mostafa | [#2](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/2) | Contributed the hosted API and database schema. |
+| Masa Bassem Zaki | [#3](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/3), [#9](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/9) | Contributed the shared lending rules and added the R03 catalog refresh with test instructions. |
+| Omar Taha | [#4](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/4) | Contributed the browser workflows for borrowers and staff. |
+| Gizelle Mohamed | [#5](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/5) | Contributed the catalog layout, styling, and sample equipment images. |
