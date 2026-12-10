@@ -57,25 +57,25 @@ async function mutate(action,id,fields) {
     revision=result.revision;
   }
   if (result.error) return result.error;
-  if (action === 'reserve') location.hash='reservations';
-  if (action === 'reset') Object.keys(reportFilters).forEach(key=>delete reportFilters[key]);
+  if (action === 'reserve' && page!=='borrowings') location.hash='reservations';
+
   toast(result.message);
 }
 const availableRoles = {
-  equipment:['borrower','desk','officer','manager'],
+  equipment:['borrower','desk','officer'],
   reservations:['borrower','desk'],
   desk:['desk'],
-  safety:['desk','officer','manager'],
-  reports:['manager'],
-  guide:['borrower','desk','officer','manager']
+  safety:['desk','officer'],
+  borrowings:['borrower'],
+  guide:['borrower','desk','officer']
 };
-const titles = {equipment:'Equipment catalog',reservations:'Reservations',desk:'Loan desk',safety:'Safety & overdue',reports:'Manager reports',guide:'Demo guide'};
+const titles = {equipment:'Equipment catalog',reservations:'Reservations',desk:'Loan desk',safety:'Safety & overdue',borrowings:'My Borrowings',guide:'Demo guide'};
 const descriptions = {
   equipment:'Browse makerspace equipment and check what’s available.',
   reservations:'Review equipment bookings and their pickup windows.',
   desk:'Record checkouts, returns, and equipment condition.',
   safety:'Review overdue loans and power-tool safety briefings.',
-  reports:'Monitor equipment usage, active borrowers, and damaged items.',
+  borrowings:'Manage your reservations, loans and borrowing history.',
   guide:'Walk through the prototype and find each requirement in the interface.'
 };
 const tag = (status, label = status) => '<span class="tag '+status.toLowerCase()+'">'+label+'</span>';
@@ -133,12 +133,38 @@ function updateCatalog() {
 }
 function bookingView() {
   const rows = db.reservations.filter(r => role() === 'desk' || r.borrower === user()).map(r => [
-    item(r.item).title,name(r.borrower),day(r.start),day(r.end),r.fulfilled ? tag('Collected') : r.end < Date.now() ? tag('Expired') :
+    item(r.item).title,name(r.borrower),day(r.start),day(r.end),r.cancelled ? tag('Cancelled') : r.fulfilled ? tag('Collected') : r.end < Date.now() ? tag('Expired') :
       item(r.item).condition === 'Damaged' ? tag('Unavailable','Blocked — equipment damaged') : tag('Reserved')
   ]);
   return (role()==='borrower' && overdue(user()) ? '<p class="note">Return overdue equipment before making another reservation.</p>' : '')+
     panel(role()==='desk'?'All reservations':'My reservations',table(['Equipment','Borrower','From','Through','Status'],rows,'No reservations yet.'))+
     '<a class="button" href="#equipment">Browse equipment</a>';
+}
+function myBorrowings() {
+  const own=db.reservations.filter(r=>r.borrower===user());
+  const upcoming=r=>!r.cancelled&&!r.fulfilled&&r.end>=Date.now()&&r.start>=startOfDay(dateValue());
+  const rows=records=>records.map(r=>[item(r.item).title,day(r.start),day(r.end),tag(r.cancelled?'Cancelled':r.fulfilled?'Collected':r.end<Date.now()?'Expired':item(r.item).condition==='Damaged'?'Unavailable':'Reserved'),upcoming(r)?button('Cancel reservation','cancelBooking',r.id):'—']);
+  const loans=db.loans.filter(l=>l.borrower===user());
+  return panel('Upcoming reservations',table(['Equipment','From','Through','Status','Action'],rows(own.filter(upcoming))))+
+    panel('Previous and other reservations',table(['Equipment','From','Through','Status','Action'],rows(own.filter(r=>!upcoming(r)))))+
+    panel('Active and overdue loans',table(['Equipment','Checkout','Due','Status','Action'],loans.filter(l=>!l.returned).map(l=>[item(l.item).title,format(l.start),format(l.end),tag(loanStatus(l)),loanStatus(l)==='Active'?button('Request extension','extendLoan',l.id):'—'])))+
+    panel('Extension requests',table(['Equipment','Requested due date','Status','Reason'],(db.extensionRequests??[]).filter(r=>r.borrower===user()).map(r=>[item(loans.find(l=>l.id===r.loan).item).title,r.requestedEnd===null?'Invalid date':format(r.requestedEnd),tag(r.status),r.reason||'—'])))+
+    borrowingHistory(loans);
+}
+function borrowingHistory(loans) {
+  return panel('Borrowing history',table(['Equipment','Checkout','Original due','Actual return','Status','Action'],loans.filter(l=>l.returned).map(l=>[item(l.item).title,format(l.start),format(l.originalEnd??l.end),format(l.returned),tag('Returned'),button('Reserve again','rebookLoan',l.id)])));
+}
+function cancelBooking(id) {
+  modal('Cancel reservation','<p>Release this reserved time slot?</p>','Confirm cancellation',()=>mutate('cancel',id,{}));
+}
+function extendLoan(id) {
+  const loan=db.loans.find(l=>l.id===id&&l.borrower===user());
+  if (!loan) return;
+  modal('Request extension', '<p>Current due: '+format(loan.end)+'. Maximum due: '+format(loan.start+7*DAY)+'.</p>'+field('New return date and time',input('due','datetime-local',dateValue(Math.min(loan.end+DAY,loan.start+7*DAY),true))),'Submit request',f=>mutate('extend',id,{end:+new Date(f.due)}));
+}
+function rebookLoan(id) {
+  const loan=db.loans.find(l=>l.id===id&&l.borrower===user()&&l.returned);
+  if (loan) reserve(loan.item,id);
 }
 function deskLoanStatus(loan) {
   return '<span id="loan-status-'+loan.id+'">'+tag(loanStatus(loan))+'</span>';
@@ -165,30 +191,6 @@ function safety() {
       return [name(id),'Power tools',b?day(startOfDay(b.done)):'—',b?day(startOfDay(expiry(b.done))):'—',tag(briefingStatus(b))];
     })))+'<p class="note">Loans are limited to 7 days and 3 open items. Overdue loans block new checkouts and reservations. Power-tool briefings are valid for one year.</p>';
 }
-const reportFilters = {};
-function reports() {
-  return '<section class="panel"><h2>Workspace totals</h2><p>Totals cover the whole workspace.</p><div id="report-stats"></div></section><section class="panel"><h2>Report filters</h2><p>The date range uses checkout dates. Borrower, loan status, and date filters show damaged items with a matching loan.</p><form id="report-form" class="filters">'+
-    field('Equipment',select('item',items(),'All equipment'))+field('Borrower',select('borrower',borrowers(),'All borrowers'))+
-    field('Category',select('category',categories(),'All categories'))+field('Loan status',select('status',['Active','Overdue','Returned'].map(s=>[s,s]),'All statuses'))+
-    field('Checkout from',input('from','date','',false))+field('Checkout through',input('to','date','',false))+
-    '</form><div class="row">'+button('Generate report','report','',true)+button('Clear filters','clear-report')+'</div></section><div id="report-results"></div>';
-}
-function updateReport() {
-  $('report-stats').innerHTML = stats([['Total equipment',db.items.length],['Currently out',openLoans().length],
-    ['Available',db.items.filter(i=>status(i)==='Available').length],['Overdue',openLoans().filter(l=>loanStatus(l)==='Overdue').length],['Damaged',db.items.filter(i=>i.condition==='Damaged').length]]);
-  const f = reportFilters;
-  const loans = db.loans.filter(l=>(!f.item||l.item===f.item)&&(!f.borrower||l.borrower===f.borrower)&&
-    (!f.category||item(l.item).category===f.category)&&(!f.status||loanStatus(l)===f.status)&&
-    (!f.from||l.start>=startOfDay(f.from))&&(!f.to||l.start<=endOfDay(f.to)));
-  const usage = db.items.map(i=>[i.title,loans.filter(l=>l.item===i.id).length]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]);
-  const active = borrowers().map(([id])=>[name(id),loans.filter(l=>l.borrower===id&&!l.returned).length]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]);
-  const damaged = db.items.filter(i=>i.condition==='Damaged'&&(!f.item||i.id===f.item)&&(!f.category||i.category===f.category)&&
-    (!(f.borrower||f.status||f.from||f.to)||loans.some(l=>l.item===i.id)));
-  $('report-results').innerHTML = panel('Loan activity',table(loanHeaders,loanRows(loans),'No loans match these filters.'))+
-    panel('Most borrowed equipment',table(['Equipment','Checkouts'],usage))+
-    panel('Active borrowers',table(['Borrower','Open loans'],active))+
-    panel('Damaged equipment',table(['Asset ID','Equipment','Review'],damaged.map(i=>[i.id,i.title,'Flagged for manager review']),'No damaged equipment matches this report.'));
-}
 const trace = [
   ['R01','Equipment','Browse item cards showing condition, category, image, ID and availability.'],
   ['R02','Equipment / Loan desk','Reserve the Canon Camera as Ahmed, then mark it Damaged as Sam. Check for Unavailable in Equipment and Blocked — equipment damaged in Reservations as both roles.'],
@@ -197,14 +199,16 @@ const trace = [
   ['R05','Equipment','Switch to another eligible borrower and request overlapping dates for the same camera.'],
   ['R06','Equipment','The VR Headset is available for use in the makerspace. Its card has no booking action.'],
   ['R07','Loan desk','As Sam, check out a camera to an eligible borrower and review the recorded dates.'],
-  ['R08','Loan desk / Manager reports','Check equipment in as Damaged and find it flagged in Manager reports.'],
+  ['R08','Loan desk / Equipment','Check equipment in as Damaged and verify it is unavailable.'],
   ['R09','Demo guide','Try borrower registration with a university student or staff account, then with a visitor account. Verify that only the university account is accepted.'],
   ['R10','Loan desk / Safety & overdue','As Sam, check out the available Canon Camera to Ahmed and set the due time two minutes ahead. Stay on Loan desk and watch Active change to Overdue. See the README for the borrowing hold checks.'],
   ['R11','Loan desk / Safety & overdue','Try checking out the Cordless Drill to Lea, then record a briefing as Grace and retry.'],
   ['R12','Loan desk / Safety & overdue','Follow the R12 walkthrough in the prototype README to trigger the duration limit, a fourth-loan rejection, and an expired briefing rejection separately.'],
-  ['R13','Manager reports','As Jonas, generate the report and review loans, borrowers, usage and damaged equipment.'],
-  ['R14','Manager reports','Select Cameras and a checkout date range, then generate the report again.'],
-  ['R15','Equipment','Compare CAM-00125 in the Equipment catalog with the sample finance asset register in the prototype README.']
+  ['R16','My Borrowings','Switch to Lea and view personal reservations and active loans.'],
+  ['R17','My Borrowings','Cancel an upcoming reservation and verify the slot is released.'],
+  ['R18','My Borrowings','Request a later due date; check approval or rejection and the unchanged original due date.'],
+  ['R19','My Borrowings','Use Reserve Again on a returned loan and select available dates.'],
+  ['R20','My Borrowings','Review returned loans and switch accounts to verify ownership.']
 ];
 function eligibilityDemo() {
   const options = [...borrowers(), ['visitor','Visitor · No university account']];
@@ -220,7 +224,7 @@ function guide() {
     eligibilityDemo()+panel('Requirement walkthrough',table(['ID','Screen','How to demonstrate'],trace))+
     '<div class="row guide-actions">'+button('Reset demo data','reset')+(offline?'':'<a class="button" href="makerloan-source.zip" download>Download source ZIP</a>')+'</div>';
 }
-const views = {equipment,reservations:bookingView,desk,safety,reports,guide};
+const views = {equipment,reservations:bookingView,desk,safety,borrowings:myBorrowings,guide};
 let page;
 function render() {
   if (!db) return;
@@ -242,10 +246,7 @@ function render() {
     });
     updateCatalog();
   }
-  if (page==='reports') {
-    for (const control of $('report-form').elements) control.value = reportFilters[control.name] || '';
-    updateReport();
-  }
+
 }
 let toastTimer;
 function toast(message) {
@@ -282,13 +283,13 @@ function modal(title,fields,submit,handler) {
   };
   dialog.showModal();
 }
-function reserve(id) {
+function reserve(id,historyId) {
   if (role() !== 'borrower') return;
   modal('Reserve '+item(id).title,
     '<p class="note">Availability is checked for your selected dates. If this item is on loan, choose dates after it is due back.</p>'+field('Pickup date',input('from','date',dateValue()))+
     field('End date',input('to','date',dateValue())), 'Confirm reservation', f=>{
     if (f.to<f.from || f.from<dateValue()) return 'Choose a pickup date today or later and an end date on or after pickup.';
-    return mutate('reserve',id,{start:startOfDay(f.from),end:endOfDay(f.to)});
+    return mutate(historyId?'rebook':'reserve',historyId||id,{start:startOfDay(f.from),end:endOfDay(f.to)});
   });
 }
 function checkout() {
@@ -322,17 +323,9 @@ function brief() {
   modal('Record power-tool briefing',field('Borrower',select('borrower',borrowers()))+
     field('Completion date',input('done','date',dateValue())),'Save briefing',f=>mutate('brief','',f));
 }
-function generateReport() {
-  const next = Object.fromEntries(new FormData($('report-form')));
-  if (next.from&&next.to&&next.from>next.to) {toast('Choose an end date on or after the start date.');return;}
-  Object.assign(reportFilters,next);
-  updateReport();
-  toast('Report generated.');
-}
 const actions = {
     'refresh-availability':refreshAvailability,
-  reserve,checkout,return:checkIn,condition,brief,report:generateReport,
-  'clear-report':()=>{Object.keys(reportFilters).forEach(key=>delete reportFilters[key]);render();},
+  reserve,checkout,return:checkIn,condition,brief,cancelBooking,extendLoan,rebookLoan,
   reset:()=>modal('Reset demo data','<p>Restore the sample records and clear changes for this demo.</p>','Reset demo',
     ()=>mutate('reset','',{}))
 };
@@ -341,7 +334,7 @@ $('account').value = accounts.some(a=>a[0]===sessionStorage.makerloanAccount) ? 
 $('account').onchange = ()=>{
   sessionStorage.makerloanAccount=user();
   const requested=location.hash.slice(1);
-  if (!availableRoles[requested]?.includes(role())) location.hash=({desk:'desk',officer:'safety',manager:'reports'})[role()]||'equipment';
+  if (!availableRoles[requested]?.includes(role())) location.hash=({desk:'desk',officer:'safety'})[role()]||'equipment';
   db=null;
   $('main').innerHTML='<p role="status">Loading demo records…</p>';
   refresh();
@@ -351,7 +344,6 @@ $('main').addEventListener('click',event=>{
   if (control) actions[control.dataset.action](control.dataset.value);
 });
 $('main').addEventListener('submit',event=>{
-  if (event.target.id==='report-form') {event.preventDefault();generateReport();}
   if (event.target.id==='eligibility-form') {
     event.preventDefault();
     const candidate = new FormData(event.target).get('candidate');
@@ -390,12 +382,11 @@ setInterval(()=>{
   const snapshot = db.items.map(status).join()+'|'+db.briefings.map(b=>briefingStatus(b)).join()+
     '|'+reservations().length+'|'+openLoans().map(loanStatus).join();
   if (snapshot===lastSnapshot) return;
-  if (['desk','safety','reservations'].includes(page) && ($('dialog').open || $('main').contains(document.activeElement))) return;
+  if (['desk','safety','reservations','borrowings'].includes(page) && ($('dialog').open || $('main').contains(document.activeElement))) return;
   if (page==='equipment' && $('cards').contains(document.activeElement)) return;
   lastSnapshot=snapshot;
   if (page==='equipment') updateCatalog();
-  if (page==='reports') updateReport();
-  if (['desk','safety','reservations'].includes(page) && !$('dialog').open && !$('main').contains(document.activeElement)) render();
+  if (['desk','safety','reservations','borrowings'].includes(page) && !$('dialog').open && !$('main').contains(document.activeElement)) render();
 },1000);
 $('main').innerHTML='<p role="status">Loading demo records…</p>';
 refresh();
