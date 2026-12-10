@@ -4,8 +4,7 @@ const accounts = [
   ['maya','Maya Chen · Student','borrower'],
   ['lea','Lea Hoffmann · Lecturer','borrower'],
   ['desk','Sam Weber · Loan desk','desk'],
-  ['officer','Grace Okafor · Safety officer','officer'],
-  ['manager','Jonas Richter · Manager','manager']
+  ['officer','Grace Okafor · Safety officer','officer']
 ];
 const inventory = [
   ['CAM-00125','Canon Camera','Cameras',0,true],
@@ -49,7 +48,7 @@ const overlap = (a,b,c,d) => a <= d && c <= b;
 const currentLoans = db => db.loans.filter(loan => !loan.returned);
 const loanStatus = loan => loan.returned ? 'Returned' : Date.now() > loan.end ? 'Overdue' : 'Active';
 const hasOverdue = (db, id) => currentLoans(db).some(l => l.borrower === id && loanStatus(l) === 'Overdue');
-const bookings = db => db.reservations.filter(r => !r.fulfilled && r.end >= Date.now());
+const bookings = db => db.reservations.filter(r => !r.fulfilled && !r.cancelled && r.end >= Date.now());
 function equipmentStatus(db, record) {
   if (record.condition === 'Damaged') return 'Unavailable';
   const loan = currentLoans(db).find(l => l.item === record.id);
@@ -61,7 +60,7 @@ function briefingStatus(record, at = Date.now()) {
   if (!record || startOfDay(record.done) > at) return 'Missing';
   return at < startOfDay(expiry(record.done)) ? 'Valid' : 'Expired';
 }
-const actionRoles = {reserve:'borrower',checkout:'desk',checkIn:'desk',condition:'desk',brief:'officer'};
+const actionRoles = {reserve:'borrower',cancel:'borrower',extend:'borrower',rebook:'borrower',checkout:'desk',checkIn:'desk',condition:'desk',brief:'officer'};
 function updateState(db, account, action, id, fields) {
   const now = Date.now();
   const role = accounts.find(a => a[0] === account)?.[2];
@@ -77,6 +76,31 @@ function updateState(db, account, action, id, fields) {
   const validBorrower = borrowerAccounts().some(([valid]) => valid === borrower);
   const validCondition = ['Good','Damaged'].includes(f.condition);
   switch (action) {
+    case 'rebook': {
+      const previous = db.loans.find(l=>l.id===id && l.borrower===account && l.returned);
+      if (!previous) return fail('Choose a returned loan from your own history.');
+      return updateState(db,account,'reserve',previous.item,f);
+    }
+    case 'cancel': {
+      const r=db.reservations.find(r=>r.id===id && r.borrower===account);
+      if (!r || r.fulfilled || r.cancelled || r.end<now || r.start<startOfDay(dateValue(now))) return fail('Only your upcoming uncollected reservations can be cancelled.');
+      r.cancelled=now;
+      return done('Reservation cancelled. Time slot released.');
+    }
+    case 'extend': {
+      const loan=db.loans.find(l=>l.id===id && l.borrower===account);
+      if (!loan) return fail('Choose your own loan.');
+      const end=f.end;
+      let reason='';
+      if (loanStatus(loan)!=='Active') reason='Only active, non-overdue loans can be extended.';
+      else if (!Number.isSafeInteger(end)||end<=loan.end||end-loan.start>7*DAY) reason='Choose a later due date within seven days of checkout.';
+      else if (bookings(db).some(r=>r.item===loan.item && overlap(loan.end,end,r.start,r.end))) reason='The extension conflicts with an existing reservation.';
+      else if (findItem(db,loan.item).condition==='Damaged') reason='Equipment is unavailable.';
+      const request={id:crypto.randomUUID(),loan:id,borrower:account,requestedEnd:Number.isSafeInteger(end)?end:null,at:now,status:reason?'Rejected':'Approved',reason};
+      (db.extensionRequests??=[]).push(request);
+      if (!reason) {loan.originalEnd??=loan.end;loan.end=end;}
+      return done(reason?'Extension rejected: '+reason:'Extension approved. Due date updated.');
+    }
     case 'reserve': {
       if (!record?.portable) return fail('This equipment is for use inside the makerspace.');
       const {start,end} = f;
@@ -111,7 +135,7 @@ function updateState(db, account, action, id, fields) {
         return fail('A valid power-tool safety briefing is required.');
       }
       if (pickup) pickup.fulfilled = true;
-      db.loans.push({id:crypto.randomUUID(),item:record.id,borrower,start,end});
+      db.loans.push({id:crypto.randomUUID(),item:record.id,borrower,start,end,originalEnd:end});
       return done('Checkout recorded for '+record.title+'.');
     }
     case 'checkIn': {
@@ -122,7 +146,7 @@ function updateState(db, account, action, id, fields) {
       }
       loan.returned = f.returned;
       loan.condition = findItem(db,loan.item).condition = f.condition;
-      return done(f.condition === 'Damaged' ? 'Return recorded. Flagged for manager review.' : 'Return recorded.');
+      return done(f.condition === 'Damaged' ? 'Return recorded. Equipment marked unavailable.' : 'Return recorded.');
     }
     case 'condition':
       if (!record || !validCondition) return fail('Choose equipment and a valid condition.');
