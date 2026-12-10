@@ -16,9 +16,9 @@ German International University · Requirements Engineering (INCS508) · Winter 
 
 ## Prototype
 
-[Open the public MakerLoan demo](https://makerloan-prototype.archedmesa4.chatgpt.site/)
+[Open the live MakerLoan Iteration 2 demo](https://makerloan-prototype.archedmesa4.chatgpt.site/)
 
-The demo includes sample borrower, loan desk, safety officer, and manager profiles. Open its Demo guide for the R01–R15 walkthrough. For a local backend demo using SQLite, see [the prototype run instructions](M1/prototype/README.md).
+The live demo includes borrower self-service, reservation cancellation, loan extensions, rebooking, borrowing history, loan desk, and safety workflows. Open its Demo guide for the R01–R12 and R16–R20 walkthrough. Manager reporting was removed for Iteration 2. For a local backend demo using SQLite, see [the prototype run instructions](M1/prototype/README.md).
 
 ## Submission files
 
