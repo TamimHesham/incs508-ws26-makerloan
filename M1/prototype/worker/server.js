@@ -17,9 +17,10 @@ function projectState(db,account) {
         availabilityBookings:bookings(db).filter(r=>r.item===item.id).map(({item,start,end})=>({item,start,end}))
       };
     }),
-    loans:db.loans.filter(l=>role==='desk'||role==='manager'||(role==='borrower'&&l.borrower===account)||
+    loans:db.loans.filter(l=>role==='desk'||(role==='borrower'&&l.borrower===account)||
       (role==='officer'&&!l.returned)),
     reservations:db.reservations.filter(r=>role==='desk'||(role==='borrower'&&r.borrower===account)),
+    extensionRequests:(db.extensionRequests??[]).filter(r=>role==='borrower' && r.borrower===account),
     briefings:role==='borrower'?[]:db.briefings
   };
 }
