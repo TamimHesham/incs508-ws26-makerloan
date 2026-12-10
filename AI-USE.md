@@ -41,3 +41,25 @@ The team member column identifies who contributed the output through the merged 
 | Masa Bassem Zaki | [#3](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/3), [#9](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/9) | Contributed the shared lending rules and added the R03 catalog refresh with test instructions. |
 | Omar Taha | [#4](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/4) | Contributed the browser workflows for borrowers and staff. |
 | Gizelle Mohamed | [#5](https://github.com/TamimHesham/incs508-ws26-makerloan/pull/5) | Contributed the catalog layout, styling, and sample equipment images. |
+
+
+## Milestone 2 – Hania Baher Mostafa
+
+- Date: December 10, 2026
+- Branch: itr2/dashboard
+- AI Tool: ChatGPT
+- Purpose: Assistance with Git commands, branch setup,
+  frontend code review, local environment setup,
+  and prototype testing.
+- Contribution: Integrated the provided My Borrowings
+  dashboard and borrower actions into app.js and
+  index.html, including reservation cancellation,
+  loan extension requests, borrowing history,
+  rebooking, and updated navigation.
+- Verification: Reviewed the code differences and
+  verified the dashboard and navigation in the
+  browser-only prototype.
+- Limitations: Full functional testing requires
+  integration of the updated lending rules.
+  Local server testing was blocked by missing
+  test files referenced in the build script.
