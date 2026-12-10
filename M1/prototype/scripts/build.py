@@ -29,8 +29,12 @@ assets = {
 }
 output = OUTPUT / "server" / "index.js"
 output.parent.mkdir(parents=True, exist_ok=True)
-output.write_text(
+bundle = (
     (DIST / "rules.js").read_text()
     + "\nconst assets = " + json.dumps(assets, separators=(",", ":")) + ";\n"
     + (ROOT / "worker" / "server.js").read_text()
 )
+output.write_text(bundle)
+site_output = DIST / "server" / "index.js"
+site_output.parent.mkdir(parents=True, exist_ok=True)
+site_output.write_text(bundle)
