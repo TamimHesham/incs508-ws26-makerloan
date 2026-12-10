@@ -19,7 +19,7 @@ download = DIST / "makerloan-source.zip"
 with ZipFile(download, "w", ZIP_DEFLATED) as archive:
     for path in static:
         archive.write(path, path.relative_to(ROOT))
-    sources = [".gitignore", "README.md", "AI-USE-NOTE.md", "worker/server.js", "drizzle/0000_demo_state.sql", "scripts/build.py", "scripts/serve-local.mjs"]
+    sources = [".gitignore", "README.md", "AI-USE-NOTE.md", "worker/server.js", "drizzle/0000_demo_state.sql", "scripts/build.py", "scripts/serve-local.mjs", "tests/test_api.py", "tests/test_browser.py"]
     for name in sources:
         archive.write(ROOT / name, name)
 
